@@ -1,0 +1,28 @@
+package views
+
+// SideNav renders a vertical nav rail from a flat list of NavItem. Items
+// with Bottom set are pinned to the bottom of the rail (e.g. settings)
+// while the rest flow from the top, mirroring how satchel's NavLink
+// separates "position: bottom" entries from regular ones.
+templ SideNav(items []NavItem) {
+	<aside class="side-nav">
+		<nav>
+			for _, item := range items {
+				if !item.Bottom {
+						@NavLink(item)
+				}
+			}
+			<div class="side-nav-bottom">
+				for _, item := range items {
+					if item.Bottom {
+							@NavLink(item)
+					}
+				}
+				@NavStatic("Toggle theme", "fad-adjust", true, attr("hx-get", "/theme/toggle"), attr("hx-swap", "none"))
+				if CurrentUser(ctx) != nil {
+					@NavStatic("Log out", "free-logout", true, attr("hx-post", "/logout"), attr("hx-swap", "none"))
+				}
+			</div>
+		</nav>
+	</aside>
+}

@@ -1,0 +1,259 @@
+package views
+
+import (
+	"context"
+	"fmt"
+	"strings"
+	"github.com/go-playground/validator/v10"
+	"github.com/nerdynz/skeleton/rpc/base"
+)
+
+// Opt configures the CSS classes, inline styles, and extra HTML attributes
+// applied to a component's root element. Components take opts as a
+// trailing variadic parameter so callers can layer on extra
+// classes/styles/attributes without the component needing a dedicated
+// parameter for every case, e.g.:
+//
+//	@NavStatic("Settings", "free-gear", true, cls("danger"), style("cursor", "pointer"), attr("hx-get", "/settings"))
+//
+// cls, style, and attr are the Opt constructors today; more may be added
+// later without changing any component's signature.
+type Opt func(*Opts)
+
+// Opts accumulates the classes/styles/attributes applied by a component's
+// Opt arguments. Components call NewOpts(opts) once, then read
+// Classes/Attrs when building their root element.
+type Opts struct {
+	Classes []string
+	Styles  []string
+	Attrs   templ.Attributes
+}
+
+// NewOpts applies each Opt in order and returns the accumulated result.
+// Any styles collected via style() are merged into a single "style" attr,
+// appended after whatever attr("style", ...) may already have set.
+func NewOpts(opts []Opt) *Opts {
+	o := &Opts{Attrs: templ.Attributes{}}
+	for _, apply := range opts {
+		apply(o)
+	}
+	if len(o.Styles) > 0 {
+		merged := strings.Join(o.Styles, "; ")
+		if existing, ok := o.Attrs["style"].(string); ok && existing != "" {
+			merged = existing + "; " + merged
+		}
+		o.Attrs["style"] = merged
+	}
+	return o
+}
+
+// cls appends one or more CSS classes to a component's root element.
+func cls(classes ...string) Opt {
+	return func(o *Opts) {
+		o.Classes = append(o.Classes, classes...)
+	}
+}
+
+// style appends one inline CSS property (e.g. style("width", "32px")) to a
+// component's root element.
+func style(key, value string) Opt {
+	return func(o *Opts) {
+		o.Styles = append(o.Styles, fmt.Sprintf("%s:%s", key, value))
+	}
+}
+
+// attr sets a single HTML attribute (e.g. attr("hx-post", "/save")) on a
+// component's root element.
+func attr(key, value string) Opt {
+	return func(o *Opts) {
+		o.Attrs[key] = value
+	}
+}
+
+// iconSize sets Icon's width and height together to the given CSS length
+// (e.g. iconSize("32px")). Icon defaults to 1rem when it's omitted.
+func iconSize(value string) Opt {
+	return func(o *Opts) {
+		o.Styles = append(o.Styles, fmt.Sprintf("width:%s", value), fmt.Sprintf("height:%s", value))
+	}
+}
+
+// Icon renders one icon from the generated SVG symbol sprite (see the
+// Taskfile's svg:sprite task) as an inline <svg><use>. id is the symbol's
+// id, e.g. "icons-home" for assets/svg/icons/home.svg. Because the sprite
+// ships each icon as a <symbol viewBox="..."> rather than a fixed-size CSS
+// background image, the referenced artwork scales to whatever box the
+// <svg> ends up with - unlike the old CSS background-sprite classes, which
+// only resized an empty box and left the background image itself pinned at
+// its native size.
+//
+// It defaults to 1rem; pass iconSize("32px") to size it explicitly.
+templ Icon(id string, opts ...Opt) {
+	{{
+		o := NewOpts(opts)
+		if _, sized := o.Attrs["style"]; !sized {
+			o.Attrs["style"] = "width:1rem;height:1rem"
+		}
+	}}
+	<svg
+		class={ "icon", o.Classes }
+		aria-hidden="true"
+		{ o.Attrs... }
+	>
+		<use href={ fmt.Sprintf("/assets/css/sprite.svg#%s", id) }></use>
+	</svg>
+}
+
+templ Modal(title string, opts ...Opt) {
+	@Popover(title, "modal", opts...) {
+		{ children... }
+	}
+}
+
+templ Slideout(title string, opts ...Opt) {
+	@Popover(title, "slideout", opts...) {
+		{ children... }
+	}
+}
+
+templ Popover(title string, modalClass string, opts ...Opt) {
+	{{ o := NewOpts(opts) }}
+	<dialog id="modal" closedby="any" class={ modalClass, o.Classes } { o.Attrs... }>
+		<article>
+			<header>
+				<button aria-label="Close" rel="prev" type="button" onclick="closeModal()"></button>
+				<p><strong>{ title }</strong></p>
+			</header>
+			<div id="modal">
+				{ children... }
+			</div>
+		</article>
+	</dialog>
+}
+
+// NavItem describes a single entry rendered by NavLink / SideNav: a label,
+// the path it navigates to (loaded via htmx into #content), an optional
+// leading icon (a symbol id from the generated SVG sprite, e.g.
+// "free-house" - see Icon and the Taskfile's svg:sprite task), and
+// whether it should be pinned to the bottom of the sidenav (e.g. settings)
+// rather than flowing with the rest of the list.
+type NavItem struct {
+	Label  string
+	Href   string
+	Icon   string
+	Bottom bool
+}
+
+
+// NavLink renders a single sidenav entry. It's an htmx-driven link rather
+// than a plain anchor: clicking it swaps #content in place instead of a
+// full page load, matching how Home/Bla/Table already navigate. The href
+// is kept as a real attribute too, so the link still works with
+// JS disabled, middle-click, etc.
+templ NavLink(item NavItem, opts ...Opt) {
+	{{ o := NewOpts(opts) }}
+	<a
+		href={ templ.URL(item.Href) }
+		hx-get={ item.Href }
+		hx-target="#content"
+		hx-push-url="true"
+		data-tooltip={ item.Label }
+		data-placement="right"
+		class={ "nav-link", templ.KV("is-active", isActiveNavItem(ctx, item.Href)), templ.KV("is-bottom", item.Bottom), o.Classes }
+		{ o.Attrs... }
+		onclick="swapNavLink(event)"
+	>
+		<span class="nav-link-border">
+			if item.Icon != "" {
+				<span class="nav-link-icon">
+					@Icon(item.Icon, iconSize("1.25rem"))
+				</span>
+			}
+		</span>
+		<span class="sr-only">{ item.Label }</span>
+	</a>
+}
+
+// isActiveNavItem reports whether item.Href matches (or is a parent of)
+// the page currently loaded in #content, so NavLink can mark itself
+// current for styling/aria-current.
+func isActiveNavItem(ctx context.Context, href string) bool {
+	current := CurrentPath(ctx)
+	if href == "/" {
+		return current == "/"
+	}
+	return current == href || strings.HasPrefix(current, href+"/")
+}
+
+// NavStatic renders a sidenav entry for actions that trigger a side effect
+// (e.g. opening a modal, toggling a setting) rather than navigating to a
+// route - the button counterpart to NavLink. It shares NavLink's
+// "nav-link"/"nav-link-border" classes so it's styled identically (square
+// icon button, border on hover/active, Pico tooltip), mirroring how
+// satchel's NavStatic.vue reuses NavLink.vue's n-nav-link/n-nav-border
+// classes. Pass attr(...) opts to wire up the actual behaviour (hx-get,
+// hx-post, onclick, etc.).
+templ NavStatic(label, icon string, bottom bool, opts ...Opt) {
+	{{ o := NewOpts(opts) }}
+	<button
+		type="button"
+		class={ "nav-link", templ.KV("is-bottom", bottom), o.Classes }
+		data-tooltip={ label }
+		data-placement="right"
+		{ o.Attrs... }
+	>
+		<span class="nav-link-border">
+			if icon != "" {
+				<span class="nav-link-icon">
+					@Icon(icon, iconSize("1.25rem"))
+				</span>
+			}
+		</span>
+		<span class="sr-only">{ label }</span>
+	</button>
+}
+
+// SortableTh renders a <th> for a sortable table column, showing an
+// up/down arrow icon when this column - identified by field - is the
+// one current.Field/current.Dir says the table is currently sorted by.
+// Other columns render no icon. Clicking the header issues an hx-get
+// with just ?sort=field&dir=... set to this column's next direction
+// (ascending if it isn't the active sort, otherwise the opposite of the
+// current direction) - the browser resolves that relative URL against
+// whatever page is currently loaded, so SortableTh never needs to know
+// its own page's path - swapping #content so the table reloads sorted
+// accordingly. Pass attr(...) etc. via opts for any extra
+// classes/attributes beyond that click wiring.
+templ SortableTh(label, field string, sort base.PagedInfo_Direction, opts ...Opt) {
+	{{
+		dir := base.PagedInfo_DIRECTION_UNSPECIFIED
+		nextDir := base.PagedInfo_DIRECTION_ASC
+		if dir == base.PagedInfo_DIRECTION_ASC {
+			nextDir = base.PagedInfo_DIRECTION_DESC
+		}
+	}}
+	{{ o := NewOpts(opts) }}
+	<th
+		class={ o.Classes }
+		hx-get={ fmt.Sprintf("?sort=%s&dir=%s", field, nextDir) }
+		hx-target="#content"
+		hx-push-url="true"
+		{ o.Attrs... }
+	>
+		{ label }
+		if dir == base.PagedInfo_DIRECTION_ASC {
+			@Icon("free-arrow-up", iconSize("0.75rem"))
+		} else if dir == base.PagedInfo_DIRECTION_DESC {
+			@Icon("free-arrow-down", iconSize("0.75rem"))
+		}
+	</th>
+}
+
+func fieldError(errs validator.ValidationErrors, field string) string {
+	for _, err := range errs {
+		if err.Field() == field {
+			return err.Error()
+		}
+	}
+	return ""
+}

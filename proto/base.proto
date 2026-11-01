@@ -1,0 +1,35 @@
+syntax = "proto3";
+package skeleton;
+option go_package = "github.com/nerdynz/skeleton/rpc/base";
+message Empty {}
+
+message Lookup {
+  string ulid = 1;
+}
+
+message Deleted {
+  bool is_deleted = 1;
+}
+
+message PagedInfo {
+  int32 page_number = 1;
+  int32 limit = 2;
+  string order_by = 3;
+  enum Direction {
+    DIRECTION_UNSPECIFIED = 0;
+    DIRECTION_ASC = 1;
+    DIRECTION_DESC = 2;
+  }
+  Direction direction = 4;
+  int32 total = 5;
+  string search = 6;
+}
+
+message ULID {
+  uint64 low = 1;
+  uint64 high = 2;
+}
+
+message URL {
+  string url = 1;
+}

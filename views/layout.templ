@@ -1,0 +1,38 @@
+package views
+
+// sideNavItems lists the app's top-level routes shown in the sidenav.
+var sideNavItems = []NavItem{
+	{Label: "Home", Href: "/", Icon: "free-house"},
+	{Label: "Bla", Href: "/bla", Icon: "far-quote-left"},
+	{Label: "People", Href: "/table", Icon: "free-person"},
+}
+
+templ Layout(title string) {
+	if IsHTMXRequest(ctx) {
+		<!-- HTMX: true -->
+		{ children... }
+	} else {
+		<!DOCTYPE html>
+		<html lang="en" data-theme={ Theme(ctx) }>
+			<head>
+				<meta charset="UTF-8"/>
+				<meta name="viewport" content="width=device-width, initial-scale=1"/>
+				<title>{ title }</title>
+				<script src="/assets/js/htmx.min.js"></script>
+				<script src="/assets/js/common.js"></script>
+				<script src="/assets/js/toast.js"></script>
+				<script src="/assets/js/modal.js"></script>
+				<script type="module" src="/assets/js/satchel-image-upload.js"></script>
+				<link rel="stylesheet" href="/assets/css/app.css"/>
+			</head>
+			<body>
+				@SideNav(sideNavItems)
+				<main id="content">
+					<!-- HTMX: false -->
+					{ children... }
+				</main>
+				<div id="toast-container" aria-live="polite"></div>
+			</body>
+		</html>
+	}
+}

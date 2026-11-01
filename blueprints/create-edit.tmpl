@@ -1,0 +1,134 @@
+{{.LTStr}}template{{.GTStr}}
+  <slideout :title="title" ref="popover" :actions="actions" @closed="$router.push({ name: '{{.TableNamePascal}}List' })">
+    <form v-if="record" @keyup.enter="save">{{ range $i, $col := .Columns}}{{ if not (eq $col.ControlType "") }}<!--
+-->
+      <form-field class="mt-4" :validation="validation" @changed="validate" for="{{$col.NameCamelCase}}" label="{{$col.Label}}"><!--
+FIELD START
+
+TEXT
+-->{{ if eq $col.ControlType "text" }}
+        <o-input label="{{$col.Label}}" name="{{$col.NameCamelCase}}" type="text" v-model="record.{{$col.NameCamelCase}}" /><!--
+-->{{ end }}<!--
+
+TEXTAREA
+-->{{ if eq $col.ControlType "textarea" }}
+        <o-input label="{{$col.Label}}" name="{{$col.NameCamelCase}}" type="text" v-model="record.{{$col.NameCamelCase}}" /><!--
+-->{{ end }}<!--
+
+DATETIME
+-->{{ if eq $col.ControlType "datetime" }}
+        <o-datepicker label="{{$col.Label}}" name="{{$col.NameCamelCase}}" type="datetime" v-model="record.{{$col.NameCamelCase}}" /><!--
+-->{{ end }}<!--
+
+NUMBER
+-->{{ if eq $col.ControlType "number" }}
+        <o-input label="{{$col.Label}}" name="{{$col.NameCamelCase}}" type="number" v-model="record.{{$col.NameCamelCase}}" /><!--
+-->{{ end }}<!--
+
+RICHTEXT
+-->{{ if eq $col.ControlType "richtext" }}
+        <rich-text name="{{$col.NameCamelCase}}" v-model="record.{{$col.NameCamelCase}}" /><!--
+-->{{ end }}<!--
+
+IMAGE
+-->{{ if eq $col.ControlType "image" }}
+        <image-upload name="{{$col.NameCamelCase}}" v-model="record.{{$col.NameCamelCase}}" /><!--
+-->{{ end }}<!--
+
+SELECT
+-->{{ if eq $col.ControlType "select" }}
+          <select name="{{$col.Name}}" v-model="record.{{$col.NameCamelCase}}"><!--
+          -->{{ range $j, $enumValue := $col.EnumValues}}
+            <option value="{{$enumValue}}">{{$enumValue}}</option><!--
+          -->{{end}}
+          </select><!--
+-->{{ end }}<!--
+
+FIELD END
+-->
+      </form-field>{{ end }}{{end}}
+    </form>
+    <loading :on="['Load{{.TableNamePluralCamel}}']" />
+  </slideout>
+{{.LTStr}}/template{{.GTStr}}
+
+{{.LTStr}}script lang="ts" setup{{.GTStr}}
+import { type {{.TableNamePascal}}, Load{{.TableNamePascal}}, New{{.TableNamePascal}}, Save{{.TableNamePascal}}, Validate{{.TableNamePascal}} } from './{{.TableNameCamel}}.model'
+import { type Validation, Slideout } from '@nerdynz/satchel'
+import { useRoute, useRouter } from 'vue-router'
+
+const route = useRoute()
+const router = useRouter()
+
+const isNew = $computed(() ={{.GTStr}} {
+  return !route.params?.ulid
+})
+
+const title = $computed(() ={{.GTStr}} {
+  return `${isNew ? 'Create' : 'Edit'} {{.TableNamePascal}}`
+})
+
+let validation: Validation = $ref({
+  isValid: false
+})
+
+const isValid = $computed(() ={{.GTStr}} {
+  return Object.keys(validation).length === 0
+})
+
+const popover = $ref{{.LTStr}}InstanceType{{.LTStr}}typeof Slideout{{.GTStr}}{{.GTStr}}()
+let record: {{.TableNamePascal}} = $ref(await load())
+
+async function load() {
+  if (route.params?.ulid) {
+    // EDIT
+    return await Load{{.TableNamePascal}}({
+      ulid: route.params?.ulid as string,
+    })
+  } else {
+    return New{{.TableNamePascal}}()
+  }
+}
+
+async function validate(fieldName = '') {
+  validation = await Validate{{.TableNamePascal}}(record)
+}
+
+const actions = $computed(() ={{.GTStr}} {
+  return [
+    {
+      name: isNew ? 'Create' : 'Save',
+      action: async () ={{.GTStr}} {
+        if (await save()) {
+          popover!.close()
+        }
+      },
+    },
+    {
+      name: 'Cancel',
+      class: 'is-light',
+      action: () ={{.GTStr}} {
+        popover!.close()
+      },
+    },
+    {
+      name: 'Delete',
+      class: 'is-danger is-right',
+      action: () ={{.GTStr}} {
+        // this.${{.TableNameCamel}}Api.delete(this.{{.TableNameCamel}}Ulid)
+      },
+    },
+  ]
+})
+
+async function save(): Promise{{.LTStr}}boolean{{.GTStr}} {
+  await validate()
+  if (isValid) {
+    record = await Save{{.TableNamePascal}}(record!)
+    router.replace({ name: '{{.TableNamePascal}}Edit', params: { ulid: record.{{.TableNameCamel}}Ulid } })
+    return true
+  }
+  return false
+}
+
+{{.LTStr}}/script{{.GTStr}}

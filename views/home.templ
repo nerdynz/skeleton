@@ -1,0 +1,33 @@
+package views
+
+// Home is the image uploader: satchel's <image-upload> custom element
+// (assets/js/satchel-image-upload.js, loaded in Layout) posting to the
+// /image endpoints in images.go. Uploads are cropped to 16:9 and then
+// processed into responsive WebP sizes in the background.
+templ Home() {
+	@Layout("Home") {
+		<h1>Image upload</h1>
+		<p>Drop an image in, drag and scroll to frame it, then save.</p>
+		<image-upload class="home-image-upload" aspect-ratio="16/9" url="/image" name="imageUlid"></image-upload>
+		<p id="home-image-upload-result" class="home-image-upload-result" hidden>
+			Saved <a target="_blank" rel="noopener"></a>
+		</p>
+		<script>
+			(() => {
+				const uploader = document.querySelector(".home-image-upload");
+				const result = document.getElementById("home-image-upload-result");
+				// custom element events carry their arguments as detail[]
+				uploader.addEventListener("upload", (event) => {
+					const image = event.detail[0];
+					const link = result.querySelector("a");
+					link.href = image.image;
+					link.textContent = image.image;
+					result.hidden = false;
+				});
+				uploader.addEventListener("change", (event) => {
+					if (!event.detail[0]) result.hidden = true;
+				});
+			})();
+		</script>
+	}
+}

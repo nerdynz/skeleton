@@ -1,0 +1,131 @@
+package views
+
+// LandingLayout is a sidebar-free, Pico-only page shell for marketing-style
+// pages (see TestPiku). Unlike Layout it always renders the full document:
+// its header/footer are part of the page itself, so there's no #content
+// region for htmx to swap a fragment into.
+//
+// The page is a "framed" stack of rounded panels (.landing-page > .panel),
+// modelled on the Piku landing template - see the Landing section of
+// assets/scss/app.scss.
+templ LandingLayout(title string) {
+	<!DOCTYPE html>
+	<html lang="en" data-theme={ Theme(ctx) }>
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1"/>
+			<title>{ title }</title>
+			<script src="/assets/js/htmx.min.js"></script>
+			<link rel="stylesheet" href="/assets/css/app.css"/>
+		</head>
+		<body class="landing">
+			<div class="landing-page">
+				@LandingHeader()
+				{ children... }
+				@LandingFooter()
+			</div>
+		</body>
+	</html>
+}
+
+templ LandingHeader() {
+	<header class="panel is-sand is-compact" data-theme="light">
+		<nav class="container">
+			<ul>
+				<li>
+					<a href="/testpiku" class="landing-logo">
+						@Icon("random-nerdy", iconSize("3.25rem"))
+						<strong>NERDY</strong>
+					</a>
+				</li>
+			</ul>
+			<ul>
+				<li><a href="#features" class="secondary">Features</a></li>
+				<li><a href="#testimonials" class="secondary">Testimonials</a></li>
+				<li><a href="#faq" class="secondary">FAQ</a></li>
+				<li><a href="/" class="secondary">App</a></li>
+				<li>
+					<button class="outline contrast" hx-get="/theme/toggle" aria-label="Toggle theme">
+						Theme
+					</button>
+				</li>
+				<li><a href="#get-started" role="button" class="contrast">Let’s Start</a></li>
+			</ul>
+		</nav>
+	</header>
+}
+
+// LandingCTA is the "start spending" banner shown above the footer. Its
+// #get-started id is what the header's "Let’s Start" button jumps to.
+templ LandingCTA() {
+	<section id="get-started" class="panel is-sand text-center" data-theme="light">
+		<div class="container">
+			<h2>Start spending with NERDY</h2>
+			<p class="landing-lead">Order debit cards for your business & start using them today.</p>
+			<a href="#" role="button" class="contrast">Let’s Get Started</a>
+		</div>
+	</section>
+}
+
+templ LandingFooter() {
+	<footer class="panel is-sand" data-theme="light">
+		<div class="container">
+			<section class="panel is-mint landing-subscribe">
+				<div class="cols">
+					<div class="span-6">
+						<h3>Subscribe Now!</h3>
+					</div>
+					<div class="span-6">
+						<form action="#">
+							<fieldset role="group">
+								<input type="email" name="email" placeholder="Your email address" aria-label="Email address"/>
+								<button type="submit" class="contrast">Subscribe</button>
+							</fieldset>
+						</form>
+					</div>
+				</div>
+			</section>
+			<div class="cols">
+				<div class="span-3">
+					<a href="/testpiku" class="landing-logo">
+						@Icon("random-nerdy", iconSize("3.25rem"))
+						<strong>NERDY</strong>
+					</a>
+				</div>
+				for _, col := range landingFooterNav {
+					<nav class="span-2">
+						<ul>
+							for _, link := range col {
+								<li><a href={ templ.SafeURL(link.Href) } class="secondary">{ link.Label }</a></li>
+							}
+						</ul>
+					</nav>
+				}
+				<div class="span-3">
+					<p><strong>210 Wallent Street, California, Main OC, USA</strong></p>
+					<p><a href="tel:+91018734377" class="contrast">(+91) 0187 34 377</a></p>
+				</div>
+			</div>
+			<hr/>
+			<small><strong>©2024.</strong> All Right Reserved.</small>
+		</div>
+	</footer>
+}
+
+var landingFooterNav = [][]NavItem{
+	{
+		{Label: "Home", Href: "/testpiku"},
+		{Label: "Features", Href: "#features"},
+		{Label: "FAQ", Href: "#faq"},
+	},
+	{
+		{Label: "About us", Href: "#"},
+		{Label: "Careers", Href: "#"},
+		{Label: "Blog", Href: "#"},
+	},
+	{
+		{Label: "Terms", Href: "#"},
+		{Label: "Privacy", Href: "#"},
+		{Label: "Contact", Href: "#"},
+	},
+}

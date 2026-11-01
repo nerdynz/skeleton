@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "builder": {
+      "type": "stdio",
+      "command": "builder",
+      "args": [],
+      "env": {}
+    }
+  }
+}

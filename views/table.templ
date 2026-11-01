@@ -1,0 +1,64 @@
+package views
+
+import (
+	"fmt"
+
+	"github.com/nerdynz/skeleton/people"
+)
+
+templ Table(rows []people.Person, page int, totalPages int) {
+	@Layout("People") {
+		<header class="topbar">
+			<nav>
+				<ul>
+					<li><h1>Acme Corp</h1></li>
+				</ul>
+				<ul>
+					<li><a href="#">About</a></li>
+					<li><a href="#">Services</a></li>
+					<li><button class="secondary">Products</button></li>
+				</ul>
+			</nav>
+		</header>
+		<table class="people-table is-sticky">
+			<thead>
+				<tr>
+					<th>Name</th>
+					<th>Age</th>
+					<th>Gender</th>
+					<th>Date of Birth</th>
+					<th>Birthplace</th>
+				</tr>
+			</thead>
+			<tbody id="table-body">
+				@TableRows(rows, page, totalPages)
+			</tbody>
+		</table>
+		<p id="table-loading" class="htmx-indicator" aria-busy="true">Loading more…</p>
+	}
+}
+
+// TableRows renders a page of table rows. When there are more pages
+// remaining, the last row is wired up with htmx to lazily fetch and
+// append the next page once it scrolls into view.
+templ TableRows(rows []people.Person, page int, totalPages int) {
+	for i, p := range rows {
+		if i == len(rows)-1 && page < totalPages {
+			<tr hx-get={ fmt.Sprintf("/table?page=%d", page+1) } hx-trigger="revealed" hx-swap="afterend" hx-indicator="#table-loading">
+				@personCells(p)
+			</tr>
+		} else {
+			<tr>
+				@personCells(p)
+			</tr>
+		}
+	}
+}
+
+templ personCells(p people.Person) {
+	<td>{ p.Name }</td>
+	<td>{ fmt.Sprintf("%d", p.Age) }</td>
+	<td>{ p.Gender }</td>
+	<td>{ p.DateOfBirth }</td>
+	<td>{ p.Birthplace }</td>
+}

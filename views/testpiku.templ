@@ -1,0 +1,188 @@
+package views
+
+type landingCard struct {
+	Image string
+	Title string
+	Href  string
+}
+
+type landingQuote struct {
+	Quote  string
+	Author string
+	Role   string
+}
+
+type landingFAQ struct {
+	Question string
+	Answer   string
+}
+
+var landingCards = []landingCard{
+	{Image: "/assets/images/piku/payment-gateway.jpg", Title: "Payment Gateway", Href: "#"},
+	{Image: "/assets/images/piku/ai-writer.jpg", Title: "AI Writer", Href: "#"},
+	{Image: "/assets/images/piku/website-builder.jpg", Title: "Website Builder", Href: "#"},
+	{Image: "/assets/images/piku/crm.jpg", Title: "CRM", Href: "#"},
+}
+
+var landingQuotes = []landingQuote{
+	{Quote: "I think if you do something and it turns out pretty good, then you should go do something else.", Author: "Rashed Kabir", Role: "Lead Designer, Monday"},
+	{Quote: "The best SaaS company without doubt. Something recommended to express your achievement!", Author: "Jon Cooper", Role: "Art Director, Slack"},
+	{Quote: "Set-up took five minutes and our whole team was paying vendors the same afternoon.", Author: "Mia Tan", Role: "Ops Lead, Linear"},
+	{Quote: "Fees are lower than anything we tried before, and the card just works abroad.", Author: "Sam Ortiz", Role: "Founder, Brightly"},
+}
+
+const landingFAQAnswer = "It only takes 5 minutes. Set-up is smooth & simple, with fully customisable filters to find the right one."
+
+var landingFAQs = [][]landingFAQ{
+	{
+		{Question: "What is NERDY?", Answer: landingFAQAnswer},
+		{Question: "How do I find different criteria in pricing?", Answer: landingFAQAnswer},
+		{Question: "How much does NERDY cost?", Answer: landingFAQAnswer},
+	},
+	{
+		{Question: "I have a running plan, how can I change it?", Answer: landingFAQAnswer},
+		{Question: "Is there a free trial?", Answer: landingFAQAnswer},
+		{Question: "Why should I choose NERDY?", Answer: landingFAQAnswer},
+	},
+}
+
+// TestPiku recreates the Piku_PHP "Payment Service" landing page (index.php)
+// on top of Pico, using LandingLayout's stacked-panel page grid.
+templ TestPiku() {
+	@LandingLayout("NERDY") {
+		// Hero
+		<section class="panel is-sand" data-theme="light">
+			<div class="container">
+				<div class="cols">
+					<div class="span-7">
+						<p class="landing-eyebrow">Apply Now!</p>
+						<h1 class="landing-hero">Global Transfers <span class="squiggle">Quick</span> Savings</h1>
+						<p class="landing-lead">NERDY delivers blazing performance, fast striking money solutions.</p>
+						<p>
+							<a href="#get-started" role="button" class="contrast">Open an Account</a>
+							<a href="#features" role="button" class="outline contrast">Learn More</a>
+						</p>
+					</div>
+					<div class="span-5">
+						@landingPlaceholder("free-arrow-diagonal")
+					</div>
+				</div>
+				<p class="landing-trusted"><strong><u>Join 27,000+</u></strong> companies who’ve reached their goals</p>
+				<ul class="landing-logos">
+					for _, name := range []string{"Monday", "Slack", "Linear", "Brightly", "Notion", "Stripe"} {
+						<li>{ name }</li>
+					}
+				</ul>
+			</div>
+		</section>
+		// Feature one: image + copy, copy first on large screens
+		<section id="features" class="panel is-mint" data-theme="light">
+			<div class="container">
+				<div class="cols is-centered">
+					<div class="span-5">
+						@landingPlaceholder("free-diamond")
+					</div>
+					<div class="span-7">
+						<h2>Smart card for business growth</h2>
+						<p class="landing-lead">NERDY offers virtual debit cards and FDIC-insured USD accounts through City Savings.</p>
+						<div class="cols landing-counters">
+							<div class="span-6">
+								<div class="landing-count">$9.1B+</div>
+								<span>Coverage</span>
+							</div>
+							<div class="span-6">
+								<div class="landing-count">1.2M</div>
+								<span>Low interest rate</span>
+							</div>
+						</div>
+						<a href="#get-started" role="button" class="contrast">Order Your Card Now!</a>
+					</div>
+				</div>
+			</div>
+		</section>
+		// Layout preview cards, styled after the Piku documentation page
+		<section class="panel">
+			<div class="container">
+				<div class="preview-cards">
+					for _, card := range landingCards {
+						@PreviewCard(card)
+					}
+				</div>
+			</div>
+		</section>
+		// Feature three: alternating copy/image rows
+		<section class="panel is-violet" data-theme="light">
+			<div class="container">
+				<div class="cols is-centered">
+					<div class="span-6">
+						<h2>Globally send money with <span class="squiggle">low fees</span></h2>
+						<p class="landing-lead">Online shopping or holiday expenses: NERDY auto-converts currencies at the lowest fees, ensuring hassle-free transactions globally.</p>
+					</div>
+					<div class="span-6">
+						@landingPlaceholder("free-arrow-up")
+					</div>
+				</div>
+				<div class="cols is-centered is-reversed">
+					<div class="span-6">
+						<h2>Withdraw money from <span class="squiggle">an ATM</span></h2>
+						<p class="landing-lead">Our user-friendly app simplifies money transfers, eliminating lines, fees, and worries about transaction confirmation.</p>
+					</div>
+					<div class="span-6">
+						@landingPlaceholder("free-house")
+					</div>
+				</div>
+			</div>
+		</section>
+		// Testimonials: horizontally scrolling, snap-aligned cards
+		<div id="testimonials" class="landing-slider">
+			for _, q := range landingQuotes {
+				<article class="panel">
+					<blockquote>
+						“{ q.Quote }”
+						<footer><cite><strong>{ q.Author }</strong>, { q.Role }</cite></footer>
+					</blockquote>
+				</article>
+			}
+		</div>
+		// FAQ: two exclusive accordion groups (<details name=...>)
+		<section id="faq" class="panel is-lemon" data-theme="light">
+			<div class="container">
+				<h2 class="text-center">Frequently asked questions</h2>
+				<div class="grid">
+					for i, group := range landingFAQs {
+						<div>
+							for _, faq := range group {
+								<details name={ "faq-" + string(rune('a'+i)) }>
+									<summary>{ faq.Question }</summary>
+									<p>{ faq.Answer }</p>
+								</details>
+							}
+						</div>
+					}
+				</div>
+				<div class="text-center">
+					<h4>Don’t find your answer?</h4>
+					<a href="#" role="button" class="contrast">Contact us</a>
+				</div>
+			</div>
+		</section>
+		@LandingCTA()
+	}
+}
+
+// PreviewCard is the Piku documentation page's layout card: a bordered
+// screenshot with a title and "View Demo" link underneath.
+templ PreviewCard(card landingCard) {
+	<article class="preview-card">
+		<img src={ card.Image } alt={ card.Title }/>
+		<h5>{ card.Title }</h5>
+		<a href={ templ.SafeURL(card.Href) }>View Demo</a>
+	</article>
+}
+
+// landingPlaceholder stands in for the template's product imagery.
+templ landingPlaceholder(icon string) {
+	<div class="landing-placeholder" aria-hidden="true">
+		@Icon(icon, iconSize("4rem"))
+	</div>
+}

@@ -1,0 +1,71 @@
+version: "3"
+
+output: prefixed
+
+tasks:
+  templ:watch:
+    desc: Regenerate templ Go code on change. Runs standalone so templ's own compile errors show up immediately, instead of being buried in air's build log.
+    cmds:
+      # lockf: bail immediately (rather than double-run) if another `task`
+      # invocation already has this watcher going.
+      - lockf -t 0 tmp/templ.lock templ generate -watch
+
+  air:
+    desc: Rebuild the Go binary and restart the server when generated Go files change.
+    cmds:
+      - lockf -t 0 tmp/air.lock air
+
+  sass:watch:
+    desc: Compile assets/scss/app.scss to assets/css/app.css on change.
+    cmds:
+      # --silence-deprecation=if-function: vendored Pico still uses the
+      # legacy if() syntax internally; nothing we can fix on our end.
+      - lockf -t 0 tmp/sass.lock sass --silence-deprecation=if-function --watch assets/scss/app.scss:assets/css/app.css
+
+  svg:sprite:
+    desc: Pack assets/svg/**/*.svg into an SVG symbol sprite (assets/css/sprite.svg) - one <symbol> per icon, referenced via <svg><use> (see views/icon.templ) so icons scale with normal CSS width/height instead of a fixed-size CSS background sprite. Requires svg-sprite installed globally - see README.md.
+    sources:
+      - assets/svg/**/*.svg
+    cmds:
+      - |
+        set -eu
+        if ! command -v svg-sprite >/dev/null 2>&1; then
+          echo "svg-sprite not found. Install it with: npm install -g svg-sprite" >&2
+          exit 1
+        fi
+        if [ ! -d assets/svg ]; then
+          echo "assets/svg does not exist, nothing to do." >&2
+          exit 1
+        fi
+        repo_root=$(pwd)
+        cd assets/svg
+        # svg-sprite only derives a directory-prefixed id (icons-home, not just
+        # home) when the glob it receives carries a literal "./" prefix, which
+        # is why this cd's into assets/svg first instead of globbing from root.
+        svg-sprite \
+          --dest "$repo_root/assets/css" \
+          --symbol --symbol-dest . \
+          --symbol-sprite sprite.svg \
+          --shape-id-separator=- \
+          "./**/*.svg"
+        cd "$repo_root"
+        count=$(find assets/svg -type f -name '*.svg' | wc -l | tr -d ' ')
+        echo "Wrote $count icon(s) to assets/css/sprite.svg"
+
+  svg:watch:
+    desc: Rebuild the SVG sprite whenever a file under assets/svg changes.
+    cmds:
+      - lockf -t 0 tmp/svg.lock task --watch svg:sprite
+
+  satchel:vendor:
+    desc: Copy satchel's standalone <image-upload> web component into assets/js (build satchel first with `pnpm build` in ../satchel). Vendored like htmx, so skeleton still has no node at build or run time.
+    cmds:
+      - cp ../satchel/dist/web-components/image-upload.js assets/js/satchel-image-upload.js
+
+  default:
+    desc: Full dev loop - templ:watch, air, and sass:watch running side by side with clearly labeled output.
+    deps:
+      - templ:watch
+      - air
+      - sass:watch
+      - svg:watch

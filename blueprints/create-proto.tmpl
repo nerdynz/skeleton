@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package skeleton;
+option go_package = "github.com/nerdynz/skeleton/rpc/{{.TableNameCamel}}";
+
+import "base.proto";
+
+service {{.TableNamePascal}}RPC {
+	rpc Load{{.TableNamePascal}}(Lookup) returns ({{.TableNamePascal}});
+	rpc Save{{.TableNamePascal}}({{.TableNamePascal}}) returns ({{.TableNamePascal}});
+	rpc Load{{.TableNamePluralPascal}}(Lookup) returns ({{.TableNamePluralPascal}});
+	rpc Paged{{.TableNamePluralPascal}}(PagedInfo) returns ({{.TableNamePluralPascal}}Paged);
+	rpc Delete{{.TableNamePascal}}(Lookup) returns (Deleted);
+}
+
+message {{.TableNamePascal}} {
+	{{range $index, $column := .Columns}}{{$column.ProtoType}} {{$column.ColumnNameSnake}} = {{nextIndex $index}}; // @gotags: db:"{{$column.ColumnNameSnake}}"
+	{{end}}
+	{{range $index, $child := .Children}} //repeated {{$child.TableName}} {{$child.TableNamePluralCamel}}
+	{{end}}
+}
+
+message {{.TableNamePluralPascal}} {
+	repeated {{.TableNamePascal}} {{.TableNamePluralCamel}} = 1;
+}
+
+message {{.TableNamePluralPascal}}Paged {
+	PagedInfo pagedInfo = 1;
+	repeated {{.TableNamePascal}} records = 2;
+}

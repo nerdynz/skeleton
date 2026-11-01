@@ -1,0 +1,55 @@
+package views
+
+templ Bla() {
+	@Layout("Bla") {
+		<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"></script>
+		<header class="topbar">
+			<nav>
+				<ul>
+					<li><h1>Blasty</h1></li>
+				</ul>
+				<ul>
+					<li><a href="#">About</a></li>
+					<li><a href="#">Services</a></li>
+					<li><button class="secondary">Products</button></li>
+				</ul>
+			</nav>
+		</header>
+		<main class="container">
+			<p>This is the bla page.</p>
+			@TestComponent()
+			<a href="/" hx-get="/" hx-target="#content" hx-push-url="true">Back home</a>
+			<fieldset role="group">
+				<label for="person-name">
+					<input type="email"/>
+					<span>Name</span>
+				</label>
+				<input type="text"/>
+				<input type="submit" value="Submit"/>
+			</fieldset>
+			<form
+				class="sortable"
+				hx-post="/items"
+				hx-trigger="end"
+				hx-on:load="new Sortable(this, {
+                      animation: 150,
+                      ghostClass: 'sortable-ghost',
+                      filter: '.htmx-indicator',
+                      onMove: e => !e.related.classList.contains('htmx-indicator'),
+                      onEnd: function () { this.option('disabled', true) }
+                  })"
+				hx-on::after:swap="Sortable.get(this).option('disabled', false)"
+			>
+				<div class="htmx-indicator">Updating...</div>
+				<article><input type="hidden" name="item" value="1"/>Item 1</article>
+				<article><input type="hidden" name="item" value="2"/>Item 2</article>
+				<article><input type="hidden" name="item" value="3"/>Item 3</article>
+			</form>
+
+			<article>
+				<h3>This is a card</h3>
+				<p>This is the content of the card.</p>
+			</article>
+		</main>
+	}
+}

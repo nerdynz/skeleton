@@ -1,0 +1,16 @@
+# secrets (dotenvx-encrypt before committing an .env if one is ever needed)
+.env
+*.env
+
+tmp/
+.task/
+.playwright-mcp/
+.DS_Store
+node_modules/
+
+# reference theme, not part of the starter
+Piku_PHP_v1.0.0/
+
+# uploads (see ../media docs/uploads.md)
+static/
+uploads/
