@@ -1,0 +1,843 @@
+@use 'sass:color';
+@use '@nerdynz/satchel/src/mixins' as mx;
+
+$nord0: #2e3440;
+$nord1: #3b4252;
+$nord2: #434c5e;
+$nord3: #4c566a;
+$nord4: #d8dee9;
+$nord5: #e5e9f0;
+$nord6: #eceff4;
+$nord7: #8fbcbb;
+$nord8: #88c0d0;
+$nord9: #81a1c1;
+$nord10: #5e81ac;
+$nord11: #bf616a;
+$nord12: #d08770;
+$nord13: #ebcb8b;
+$nord14: #a3be8c;
+$nord15: #b48ead;
+
+// base colors
+$black: $nord0;
+$black-bis: color.scale($nord0, $lightness: 10%);
+$black-ter: color.scale($nord0, $lightness: 50%);
+
+$grey-darker: $nord1;
+$grey-dark: $nord2;
+$grey: $nord3;
+$grey-light: $nord4;
+$grey-lighter: $nord5;
+
+$white-ter: $nord6;
+$white-bis: color.scale($nord6, $lightness: 20%);
+$white: color.scale($nord6, $lightness: 40%);
+
+// colors
+$orange: $nord12;
+$yellow: $nord13;
+$green: $nord14;
+$turquoise: $nord8;
+$cyan: $nord9;
+$blue: $nord10;
+$purple: $nord15;
+$red: $nord11;
+
+// violet accent — $violet on light backgrounds, $violet-light on dark (see html[data-theme='dark'])
+$violet: #6351ca;
+$violet-light: #b1aaff;
+
+// dark-mode surfaces — deeper than nord0 so dark mode doesn't look washed out
+$dark-main: #1c1f26;
+$dark-main-bis: #232731;
+$dark-main-ter: $nord0;
+
+// $primary: #2e3440;
+// $link: #88c0d0;
+$primary: $violet;
+$link: $nord8;
+
+$info: $cyan;
+$success: $green;
+$warning: $orange;
+$danger: $red;
+// Typography
+$header-family: 'Amulya', sans-serif !default;
+$family-sans-serif: 'Synonym', sans-serif !default;
+
+$family-monospace:
+  'Inconsolata', 'Hack', 'SF Mono', 'Roboto Mono', 'Source Code Pro', 'Ubuntu Mono', monospace !default;
+$render-mode: optimizeLegibility !default;
+
+$size-1: 3rem !default;
+$size-2: 2.5rem !default;
+$size-3: 2rem !default;
+$size-4: 1.5rem !default;
+$size-5: 1.25rem !default;
+$size-6: 1rem !default;
+$size-7: 0.75rem !default;
+
+$weight-light: 300 !default;
+$weight-normal: 400 !default;
+$weight-medium: 500 !default;
+$weight-semibold: 600 !default;
+$weight-bold: 700 !default;
+$weight-extrabold: 800 !default;
+
+// Spacing
+
+$block-spacing: 1.5rem !default;
+$aspect-ratios: (
+  (1, 1),
+  (5, 4),
+  (4, 3),
+  (3, 2),
+  (5, 3),
+  (16, 9),
+  (2, 1),
+  (3, 1),
+  (4, 5),
+  (3, 4),
+  (2, 3),
+  (3, 5),
+  (9, 16),
+  (1, 2),
+  (1, 3)
+) !default;
+
+// Responsiveness
+
+// The container horizontal gap, which acts as the offset for breakpoints
+$gap: 32px !default;
+
+// 960, 1152, and 1344 have been chosen because they are divisible by both 12 and 16
+$tablet: 769px !default;
+
+// 960px container + 4rem
+$desktop: 960px + 2 * $gap !default;
+
+// 1152px container + 4rem
+$widescreen: 1152px + 2 * $gap !default;
+$widescreen-enabled: true !default;
+
+// 1344px container + 4rem
+$fullhd: 1344px + 2 * $gap !default;
+$fullhd-enabled: true !default;
+$breakpoints: (
+  'mobile': (
+    'until': $tablet,
+  ),
+  'tablet': (
+    'from': $tablet,
+  ),
+  'tablet-only': (
+    'from': $tablet,
+    'until': $desktop,
+  ),
+  'touch': (
+    'from': $desktop,
+  ),
+  'desktop': (
+    'from': $desktop,
+  ),
+  'desktop-only': (
+    'from': $desktop,
+    'until': $widescreen,
+  ),
+  'until-widescreen': (
+    'until': $widescreen,
+  ),
+  'widescreen': (
+    'from': $widescreen,
+  ),
+  'widescreen-only': (
+    'from': $widescreen,
+    'until': $fullhd,
+  ),
+  'until-fullhd': (
+    'until': $fullhd,
+  ),
+  'fullhd': (
+    'from': $fullhd,
+  ),
+) !default;
+
+// Miscellaneous
+
+$easing: ease-out !default;
+$radius-small: 0.25rem !default;
+$radius: 0.375rem !default;
+$radius-medium: 0.5em !default;
+$radius-large: 0.75rem !default;
+$radius-rounded: 9999px !default;
+$speed: 86ms !default;
+
+// Flags
+$variable-columns: true !default;
+$rtl: false !default;
+
+// Prefixes
+
+$class-prefix: '' !default;
+$cssvars-prefix: 'bulma-' !default;
+$helpers-prefix: 'is-' !default;
+$helpers-has-prefix: 'has-' !default;
+
+$card-radius: $radius;
+
+$hex-opacity-100: FF;
+$hex-opacity-90: E6;
+$hex-opacity-80: CC;
+$hex-opacity-70: B3;
+$hex-opacity-60: 99;
+$hex-opacity-50: 80;
+$hex-opacity-40: 66;
+$hex-opacity-30: 4D;
+$hex-opacity-20: 33;
+$hex-opacity-10: 1A;
+$hex-opacity-05: 0A;
+$hex-opacity-0: 00;
+
+$header-height: 4rem;
+$sidebar-width: 5rem;
+$input-height: 3rem;
+
+$speed-slow: 150ms !default;
+$speed-slower: 250ms !default;
+
+$input-icon-color: $grey-lighter;
+$input-icon-active-color: $grey;
+
+$input-border-color: color.adjust($nord1, $lightness: 20%);
+$input-focus-border-color: color.adjust($nord1, $lightness: 40%);
+
+$sidebar-background-color: color.scale($nord6, $lightness: 60%);
+$sidebar-hover-background-color: color.scale($nord9, $lightness: 80%);
+
+@use 'bulma/sass' with (
+  $family-primary: $family-sans-serif,
+  $black: $black,
+  $black-bis: $black-bis,
+  $black-ter: $black-ter,
+
+  $grey-darker: $grey-darker,
+  $grey-dark: $grey-dark,
+  $grey: $grey,
+  $grey-light: $grey-light,
+  $grey-lighter: $grey-lighter,
+
+  $white-ter: $white-ter,
+  $white-bis: $white-bis,
+  $white: $white,
+
+  $orange: $orange,
+  $yellow: $yellow,
+  $green: $green,
+  $turquoise: $turquoise,
+  $cyan: $cyan,
+  $blue: $blue,
+  $purple: $purple,
+  $red: $red,
+
+  $primary: $primary,
+
+  $info: $info,
+  $success: $success,
+  $warning: $warning,
+  $danger: $danger,
+
+  $link: $link,
+
+  $card-radius: $card-radius
+);
+
+@use 'buefy/src/scss/buefy';
+@use '@nerdynz/satchel/src/satchel';
+
+@import 'animatewithsass/animate.scss';
+
+:root {
+  --bulma-body-overflow-y: hidden;
+  --bulma-title-family: #{$header-family};
+  --bulma-hr-background-color: #{$grey-lighter};
+  --bulma-control-height: #{$input-height};
+  --bulma-border: #{$input-border-color};
+  --bulma-arrow-color: #{$input-border-color};
+  --bulma-table-cell-padding: 0.25em 0.5em;
+
+  --header-height: #{$header-height};
+  --input-height: #{$input-height};
+  --subtle-color: #{$grey-lighter};
+
+  --sidebar-width: #{$sidebar-width};
+  --sidebar-icon-color: #{$grey-darker};
+  --sidebar-background-color: #{$sidebar-background-color};
+  --sidebar-border-color: #{$grey-darker};
+  --sidebar-hover-background-color: #{$sidebar-hover-background-color};
+  --topbar-background-color: #{$sidebar-background-color};
+  --slideout-background-color: var(--bulma-scheme-main);
+
+  // greyish background tinted toward the primary colour; follows the theme because both vars are overridden per theme
+  --heading-bar-background-color: color-mix(in oklch, var(--bulma-primary) 8%, var(--bulma-scheme-main-bis));
+  --heading-bar-padding: 1rem 1rem 1rem 1rem;
+
+  --hold-background-color: #{$red}#{$hex-opacity-20};
+  --progress-background-color: #{$cyan}#{$hex-opacity-20};
+  --feedback-background-color: #{$yellow}#{$hex-opacity-20};
+  --done-background-color: #{$green}#{$hex-opacity-20};
+  --todo-background-color: #{$grey-lighter}#{$hex-opacity-20};
+
+  --hold-background-color-active: #{$red};
+  --progress-background-color-active: #{$cyan};
+  --feedback-background-color-active: #{$yellow};
+  --done-background-color-active: #{$green};
+  --todo-background-color-active: #{$grey-lighter};
+
+  --kbd-font-family: #{$family-monospace};
+  --kbd-color-background: #{$white-ter};
+  --kbd-color-border: #{$grey-lighter};
+  --kbd-color-text: #{$grey-dark};
+}
+
+// COLOR OVERRIDES
+html[data-theme='light'] {
+  --bulma-scheme-main: #{$white};
+  --bulma-scheme-main-bis: #{$white-bis};
+  --bulma-scheme-main-ter: #{$white-ter};
+  // stronger text all round (bulma defaults: weak 48%, text 29%, strong 21%, title 14%)
+  --bulma-text-weak-l: 38%;
+  --bulma-text-l: 18%;
+  --bulma-text-strong-l: 10%;
+  --bulma-text-title-l: 6%;
+}
+
+html[data-theme='dark'] {
+  --bulma-scheme-main: #{$dark-main};
+  --bulma-scheme-main-bis: #{$dark-main-bis};
+  --bulma-scheme-main-ter: #{$dark-main-ter};
+  // bulma derives buttons etc. from the l values (dark default 9%), so keep them in step with the hexes above
+  --bulma-scheme-main-l: 13%;
+  --bulma-scheme-main-bis-l: 17%;
+  --bulma-scheme-main-ter-l: 22%;
+  --bulma-scheme-main-invert: #{$nord6};
+  // lighter violet on dark backgrounds, with dark text on primary buttons to keep contrast.
+  // bulma derives its shades from h/s/l, so these must match $violet-light
+  --bulma-primary-h: 244.9deg;
+  --bulma-primary-s: 100%;
+  --bulma-primary-l: 83.3%;
+  --bulma-primary-rgb: 177, 170, 255;
+  --bulma-primary-invert-l: var(--bulma-primary-05-l);
+  --bulma-primary: #{$violet-light};
+  --violet-hover: hsl(244.9deg 100% 88%);
+
+  // stronger text all round (bulma defaults: weak 53%, text 71%, strong 93%, title 100%)
+  --bulma-text-weak-l: 63%;
+  --bulma-text-l: 84%;
+  --bulma-text-strong-l: 96%;
+  --sidebar-background-color: #{$dark-main-bis};
+  --topbar-background-color: #{$dark-main-bis};
+
+  // bulma's dark theme uses a white shadow, which glows on cards/boxes — tone it down (bulma default alphas: 0.1 / 0.02)
+  --bulma-shadow: 0 0.5em 1em -0.125em hsla(var(--bulma-shadow-h), var(--bulma-shadow-s), var(--bulma-shadow-l), 0.04),
+    0 0 0 1px hsla(var(--bulma-shadow-h), var(--bulma-shadow-s), var(--bulma-shadow-l), 0.02);
+
+  --table-cell-background-even-color: #{$dark-main-ter};
+  --table-cell-background-odd-color: #{$dark-main-ter};
+  --table-cell-background-header-color: #{$dark-main-ter};
+
+  --kbd-color-background: #{$grey-dark};
+  --kbd-color-border: #{$grey-light};
+  --kbd-color-text: #{$grey-lighter};
+
+  // bulma paints button backgrounds from h/s/l, so solid primary buttons need the colour set directly.
+  // variants that repaint the background themselves are left to bulma
+  .button.is-primary:not(.is-outlined, .is-inverted, .is-light, .is-dark, .is-soft, .is-bold, .is-text, .is-ghost) {
+    background-color: var(--bulma-primary);
+
+    &:hover,
+    &.is-hovered {
+      background-color: var(--violet-hover);
+    }
+  }
+
+  .table {
+    tbody {
+      --bulma-table-striped-row-odd-background-color: #{$dark-main-bis};
+      --bulma-table-striped-row-even-background-color: #{$dark-main};
+    }
+  }
+
+  .select select,
+  .input,
+  .textarea {
+    background-color: color.adjust($dark-main, $lightness: -1.5%);
+  }
+}
+
+.table {
+  // same primary-tinted grey as HeadingBar; --heading-bar-background-color follows the theme
+  thead {
+    --bulma-table-head-background-color: var(--heading-bar-background-color);
+  }
+  tbody {
+    --bulma-table-striped-row-odd-background-color: #{$white-ter};
+    --bulma-table-striped-row-even-background-color: #{$white};
+  }
+
+  &.is-striped tbody tr:not(.is-selected):nth-child(odd) td {
+    background-color: var(--bulma-table-striped-row-odd-background-color);
+  }
+
+  &.is-striped tbody tr:not(.is-selected):nth-child(even) td {
+    background-color: var(--bulma-table-striped-row-even-background-color);
+  }
+}
+
+.control,
+.input,
+.textarea,
+.select {
+  --bulma-input-border-color: #{$input-border-color};
+  --bulma-input-focus-border-color: #{$input-focus-border-color};
+
+  @include mx.ring;
+
+  &:focus,
+  &:active {
+    border-color: $input-focus-border-color !important;
+  }
+}
+
+#app,
+#popover {
+  display: flex;
+  // flex-direction: column;
+
+  .title,
+  .subtitle,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: $header-family !important;
+  }
+
+  .main-header {
+    height: $header-height;
+    border-bottom: 1px solid var(--bulma-border);
+    background-color: var(--bulma-scheme-main);
+
+    .button {
+      padding: 0.35rem 0.65rem;
+    }
+  }
+
+  .main-navigation {
+    .navbar {
+      background-color: var(--sidebar-background-color);
+    }
+  }
+
+  // the topbar gets its own variable instead of satchel's sidebar one
+  .topbar {
+    position: relative;
+    z-index: 20;
+    background-color: var(--topbar-background-color);
+  }
+
+  .main-body {
+    padding-left: $sidebar-width;
+    width: 100vw;
+    height: 100vh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background-color: var(--bulma-scheme-main);
+
+    .main-content {
+      height: 100vh;
+    }
+
+    .main-navigation + .main-content {
+      height: calc(100vh - #{$header-height});
+    }
+  }
+}
+
+.pagination {
+  --bulma-pagination-nav-padding-right: 0.25em;
+  --bulma-pagination-nav-padding-left: 0.25em;
+}
+
+.animate__faster {
+  --animate-duration: 400ms !important;
+}
+
+// .control, .input, .textarea, .select select {
+//   --bulma-scheme-h: #{$scheme-h};
+//   --bulma-scheme-s: #{$scheme-s};
+//   --bulma-light-l: #{$light-l};
+//   --bulma-light-invert-l: #{$dark-l};
+//   --bulma-dark-l: #{$dark-l};
+//   --bulma-dark-invert-l: #{$light-l};
+// }
+
+// ::-webkit-scrollbar {
+//   width: 10px;
+// }
+
+// ::-webkit-scrollbar-track {
+//   -webkit-border-radius: 0px;
+//   -webkit-box-shadow: none; // inset 0 0 6px rgba(0, 0, 0, 0.1);
+//   border-radius: 0px;
+//   // background-color: #f3f3f3;
+// }
+
+// ::-webkit-scrollbar-thumb {
+//   -webkit-border-radius: 10px;
+//   border-radius: 10px;
+//   background-color: var(--bulma-grey-lighter);
+// }
+
+// ::-webkit-scrollbar-thumb:window-inactive {
+//   background-color: var(--bulma-grey-lighter);
+// }
+
+// .custom-scrolller::-webkit-scrollbar-track {
+//   background-color: rgba(24, 44, 79, 0.2);
+//   border: none;
+// }
+
+// .custom-scrolller::-webkit-scrollbar {
+//   width: 6px;
+//   background-color: rgba(24, 44, 79, 0.2);
+// }
+
+// .custom-scrolller::-webkit-scrollbar-thumb {
+//   background-color: rgba(24, 44, 79, 1);
+// }
+
+.page {
+  margin-left: $sidebar-width;
+  padding: 1.25rem;
+}
+
+.button.is-small {
+  padding: 0.5em 0.75em 0.5em 0.75em;
+
+  .icon:first-child:not(:last-child) {
+    margin-left: calc(-0.35em - 1px);
+    margin-right: 0.15em;
+  }
+}
+
+.button,
+.input,
+.select select,
+.select,
+.multiselect,
+.multiselect .multiselect__tags {
+  font-weight: $weight-normal;
+}
+
+.tabs.is-toggle {
+  ul li a {
+    height: $input-height;
+  }
+}
+
+.control.has-icons-left .input:focus ~ .icon.is-clickable,
+.control.has-icons-left .select:focus ~ .icon.is-clickable,
+.control.has-icons-right .input:focus ~ .icon.is-clickable,
+.control.has-icons-right .select:focus ~ .icon.is-clickable {
+  color: $input-icon-color;
+
+  &:hover {
+    color: $input-icon-active-color;
+  }
+}
+
+.control.has-icons-left .input ~ .icon.is-clickable,
+.control.has-icons-left .select ~ .icon.is-clickable,
+.control.has-icons-right .input ~ .icon.is-clickable,
+.control.has-icons-right .select ~ .icon.is-clickable {
+  color: $input-icon-color;
+
+  &:hover {
+    color: $input-icon-active-color;
+  }
+}
+
+.multi-edit-line {
+  display: flex;
+
+  .fieldy {
+    &:first-child {
+      .control {
+        .multiselect,
+        .dropdown,
+        .textarea,
+        .select:not(.is-multiple),
+        .select select,
+        .input {
+          border-top-left-radius: 6px;
+          border-bottom-left-radius: 6px;
+        }
+      }
+    }
+
+    &:last-child {
+      .control {
+        .multiselect,
+        .dropdown,
+        .textarea,
+        .select:not(.is-multiple),
+        .select select,
+        .input {
+          border-top-right-radius: 6px;
+          border-bottom-right-radius: 6px;
+          border-right-color: $input-border-color;
+        }
+      }
+    }
+
+    .control {
+      .multiselect,
+      .dropdown,
+      .textarea,
+      .select:not(.is-multiple),
+      .select select,
+      .input {
+        border-radius: 0;
+        border-right-color: transparent;
+        // border-right-width: 0;
+
+        &:focus {
+          border-right-color: $input-focus-border-color;
+        }
+      }
+    }
+  }
+}
+
+#app {
+  .splitpanes.default-theme .splitpanes__pane {
+    background-color: transparent;
+  }
+
+  .default-theme.splitpanes--vertical > .splitpanes__splitter,
+  .default-theme .splitpanes--vertical > .splitpanes__splitter {
+    border-left: 10px solid transparent;
+    border-right: 8px solid transparent;
+    background-color: transparent;
+  }
+}
+
+.backdrop {
+  backdrop-filter: blur(10px);
+}
+
+.container {
+  &.is-readable-width {
+    max-width: 48rem !important;
+  }
+}
+
+.title.has-tag {
+  display: flex;
+  align-items: center;
+
+  .tag {
+    font-weight: 400;
+    margin-left: 0.75rem;
+  }
+}
+
+.list-page {
+  padding: 0.75rem 1rem;
+  .list-table {
+    margin-top: 0.75rem;
+  }
+}
+
+.nerdy-logo {
+  width: 3rem;
+  height: 3.5rem;
+  // same colour as the nav link icons, so it follows the theme
+  color: var(--sidebar-icon-color);
+
+  svg {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.round-section {
+  --round-section-background-color: #{$white};
+}
+
+.building-block {
+  position: relative;
+  border: 1px solid var(--bulma-border-color);
+  /* margin-bottom: 1rem; */
+  padding: 0.5rem;
+  padding-top: 1.5rem;
+
+  // box-shadow: inset 0 1px 2px rgb(10 10 10 / 10%);
+
+  .content,
+  .richtext,
+  .tiptap {
+    height: 100%;
+  }
+
+  .hover-button-menu {
+    top: -1rem;
+    .menu {
+      border-top: 1px solid var(--bulma-border);
+      border-radius: var(--bulma-radius);
+      box-shadow: 0 2px 5px rgb(0 0 0 / 10%);
+    }
+  }
+
+  .richtext {
+    position: relative;
+    /* background-color: #fff; */
+
+  }
+
+  .tiptap {
+    /* border: 1px solid var(--bulma-border); */
+    position: relative;
+    /* padding: 0.25rem; */
+    border-radius: var(--bulma-radius);
+  }
+
+  .cropper {
+    border-radius: var(--bulma-radius);
+    overflow: hidden;
+  }
+  .content {
+    margin: 0;
+  }
+
+  .animation-button {
+    position: absolute;
+    bottom: 0.5rem;
+  }
+
+  .upload {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+
+    .upload-draggable {
+      &:hover {
+        background-color: var(--white-bis);
+      }
+
+      border: none;
+      text-align: center;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+}
+
+.pagination-link,
+.button:not(.is-static) {
+  border-width: 1px;
+  border-bottom-width: 2px;
+  font-weight: $weight-medium;
+  border-color: $nord0;
+
+  &.is-ghost,
+  &.is-text {
+    border-width: 0;
+    border-bottom-width: 0;
+  }
+}
+
+.is-readable-width {
+  max-width: 80ch;
+  margin-inline: auto;
+}
+
+.richtext .ProseMirror p:not(:last-child) {
+  margin-bottom: 0.75em;
+}
+
+[data-theme='dark'] {
+  .edit-grid {
+    .edit-grid-item {
+      background-color: var(--bulma-black-bis) !important;
+      .round-section-grabber {
+        background-color: var(--bulma-black-bis) !important;
+      }
+    }
+  }
+}
+
+.edit-grid {
+  .edit-grid-item {
+    background-color: var(--bulma-white-bis) !important;
+    .round-section-grabber {
+      background-color: var(--bulma-white-bis) !important;
+    }
+
+    .edit-grid-row {
+      display: flex;
+      width: 100%;
+    }
+
+    .edit-grid-cell {
+      flex: 1;
+
+      &.is-narrow {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+      }
+    }
+
+    .buttons {
+      display: flex;
+      gap: 0.5rem;
+    }
+  }
+
+  .edit-grid-row {
+    padding: 0;
+    border-bottom: none;
+
+    .textarea {
+      border-radius: 0;
+
+      &.is-active {
+        position: relative;
+        z-index: 1;
+      }
+    }
+
+    .form-field {
+      margin: -1px !important;
+
+      .input,
+      .select {
+        border-radius: 0;
+
+        &:focus,
+        &:active {
+          position: relative;
+          z-index: 1;
+        }
+      }
+    }
+  }
+}

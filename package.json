@@ -1,0 +1,11 @@
+{
+  "name": "skeleton",
+  "private": true,
+  "workspaces": [
+    "spa"
+  ],
+  "engines": {
+    "node": ">=26.13.0"
+  },
+  "packageManager": "pnpm@12.26.0"
+}

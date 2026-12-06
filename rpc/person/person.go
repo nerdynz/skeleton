@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/go-playground/validator/v10"
+	"github.com/nerdynz/skeleton/rpc/access"
 )
 
 func (h *PersonHelper) selectFrom() string {
@@ -38,6 +39,11 @@ func (h *PersonHelper) beforeSave(record *Person) (err error) {
 		record.DateCreated = time.Now().Format(time.RFC3339)
 	}
 	record.DateModified = time.Now().Format(time.RFC3339)
+
+	// never store a plain text password (see access/password.go)
+	if record.Password, err = access.HashPassword(record.Password); err != nil {
+		return err
+	}
 
 	validationErr := h.validate(record)
 	if validationErr != nil {

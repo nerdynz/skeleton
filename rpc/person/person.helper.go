@@ -167,12 +167,12 @@ func (h *PersonHelper) PagedBy(ctx context.Context, pageNum int32, itemsPerPage 
 		return nil, err
 	}
 
-	dirEnum := base.PagedInfo_DIRECTION_UNSPECIFIED
+	dirEnum := base.PagedInfo_NONE
 	switch strings.ToUpper(direction) {
-	case base.PagedInfo_DIRECTION_ASC.String():
-		dirEnum = base.PagedInfo_DIRECTION_ASC
-	case base.PagedInfo_DIRECTION_DESC.String():
-		dirEnum = base.PagedInfo_DIRECTION_DESC
+	case base.PagedInfo_ASC.String():
+		dirEnum = base.PagedInfo_ASC
+	case base.PagedInfo_DESC.String():
+		dirEnum = base.PagedInfo_DESC
 	}
 
 	count := int32(0)

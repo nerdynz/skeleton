@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "builder": {
+    "pocketprotector": {
       "type": "stdio",
-      "command": "builder",
+      "command": "pocketprotector",
       "args": [],
       "env": {}
     }

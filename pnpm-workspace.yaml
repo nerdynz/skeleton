@@ -1,0 +1,9 @@
+packages:
+  - spa
+allowBuilds:
+  '@parcel/watcher': true
+minimumReleaseAgeExclude:
+  - eslint@10.6.0
+  - prettier@3.8.5
+onlyBuiltDependencies:
+  - '@parcel/watcher'

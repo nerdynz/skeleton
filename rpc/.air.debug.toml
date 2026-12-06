@@ -1,0 +1,27 @@
+#:schema https://json.schemastore.org/any.json
+
+# Same as .air.toml but runs the server under a headless Delve on :2345 so an editor can attach.
+# Used by `task go-debug` / `task run-debug`. Unspecified settings fall back to air defaults.
+root = "."
+tmp_dir = "tmp"
+
+[build]
+  bin = "./tmp/main"
+  cmd = "go build -gcflags='all=-N -l' -o ./tmp/main ."
+  delay = 1000
+  entrypoint = [
+    "dlv", "exec", "--headless", "--accept-multiclient", "--continue",
+    "--listen=127.0.0.1:2345", "--api-version=2", "./tmp/main",
+  ]
+  exclude_dir = ["tmp", "vendor", "testdata"]
+  exclude_regex = ["_test.go"]
+  include_ext = ["go", "tpl", "tmpl", "html"]
+  log = "build-errors.log"
+  stop_on_error = false
+
+[log]
+  time = false
+
+[screen]
+  clear_on_rebuild = false
+  keep_scroll = true

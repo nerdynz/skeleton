@@ -1,71 +1,111 @@
 version: "3"
 
+# every line is labelled with the task it came from, e.g. [go] / [fe] / [sass].
+# piping through task means the tools no longer see a TTY, so fe/sass force colour back on.
 output: prefixed
 
+vars:
+  # the project folder's name, so tmux sessions don't clash between projects
+  SESSION: "{{base .ROOT_DIR}}-tmux"
+
 tasks:
-  templ:watch:
-    desc: Regenerate templ Go code on change. Runs standalone so templ's own compile errors show up immediately, instead of being buried in air's build log.
-    cmds:
-      # lockf: bail immediately (rather than double-run) if another `task`
-      # invocation already has this watcher going.
-      - lockf -t 0 tmp/templ.lock templ generate -watch
-
-  air:
-    desc: Rebuild the Go binary and restart the server when generated Go files change.
-    cmds:
-      - lockf -t 0 tmp/air.lock air
-
-  sass:watch:
-    desc: Compile assets/scss/app.scss to assets/css/app.css on change.
-    cmds:
-      # --silence-deprecation=if-function: vendored Pico still uses the
-      # legacy if() syntax internally; nothing we can fix on our end.
-      - lockf -t 0 tmp/sass.lock sass --silence-deprecation=if-function --watch assets/scss/app.scss:assets/css/app.css
-
-  svg:sprite:
-    desc: Pack assets/svg/**/*.svg into an SVG symbol sprite (assets/css/sprite.svg) - one <symbol> per icon, referenced via <svg><use> (see views/icon.templ) so icons scale with normal CSS width/height instead of a fixed-size CSS background sprite. Requires svg-sprite installed globally - see README.md.
-    sources:
-      - assets/svg/**/*.svg
-    cmds:
-      - |
-        set -eu
-        if ! command -v svg-sprite >/dev/null 2>&1; then
-          echo "svg-sprite not found. Install it with: npm install -g svg-sprite" >&2
-          exit 1
-        fi
-        if [ ! -d assets/svg ]; then
-          echo "assets/svg does not exist, nothing to do." >&2
-          exit 1
-        fi
-        repo_root=$(pwd)
-        cd assets/svg
-        # svg-sprite only derives a directory-prefixed id (icons-home, not just
-        # home) when the glob it receives carries a literal "./" prefix, which
-        # is why this cd's into assets/svg first instead of globbing from root.
-        svg-sprite \
-          --dest "$repo_root/assets/css" \
-          --symbol --symbol-dest . \
-          --symbol-sprite sprite.svg \
-          --shape-id-separator=- \
-          "./**/*.svg"
-        cd "$repo_root"
-        count=$(find assets/svg -type f -name '*.svg' | wc -l | tr -d ' ')
-        echo "Wrote $count icon(s) to assets/css/sprite.svg"
-
-  svg:watch:
-    desc: Rebuild the SVG sprite whenever a file under assets/svg changes.
-    cmds:
-      - lockf -t 0 tmp/svg.lock task --watch svg:sprite
-
-  satchel:vendor:
-    desc: Copy satchel's standalone <image-upload> web component into assets/js (build satchel first with `pnpm build` in ../satchel). Vendored like htmx, so skeleton still has no node at build or run time.
-    cmds:
-      - cp ../satchel/dist/web-components/image-upload.js assets/js/satchel-image-upload.js
-
+  # runs go/fe/sass in parallel in the current terminal, each line prefixed with its task.
   default:
-    desc: Full dev loop - templ:watch, air, and sass:watch running side by side with clearly labeled output.
-    deps:
-      - templ:watch
-      - air
-      - sass:watch
-      - svg:watch
+    deps: [go, fe, sass]
+
+  # same as default, but the go server runs under headless Delve (:2345) for an editor to attach
+  run-debug:
+    deps: [go-debug, fe, sass]
+
+  tmux:
+    dir: "{{.ROOT_DIR}}"
+    cmds:
+      - tmux kill-session -t {{.SESSION}} || true
+      - tmux new -d -s {{.SESSION}} \; split-window -h \; split-window -d \;
+      - tmux send-keys -t {{.SESSION}}.0 "cd {{.ROOT_DIR}}; clear; task go" ENTER
+      - tmux send-keys -t {{.SESSION}}.1 "cd {{.ROOT_DIR}}; clear; task fe" ENTER
+      - tmux send-keys -t {{.SESSION}}.2 "cd {{.ROOT_DIR}}; clear; task sass" ENTER
+      - tmux a -t {{.SESSION}}.0
+
+  go:
+    desc: Rebuild the Go binary and restart the server (:9095) when Go files change.
+    dir: "{{.ROOT_DIR}}/rpc"
+    cmds:
+      - task: stop-go
+      # dotenvx decrypts rpc/.env (key in rpc/.env.keys) into the server's environment
+      - dotenvx run -f .env -- air
+
+  # like `go`, but runs under headless Delve (:2345) so an editor can attach. see rpc/.air.debug.toml
+  go-debug:
+    dir: "{{.ROOT_DIR}}/rpc"
+    cmds:
+      - task: stop-go
+      - dotenvx run -f .env -- air -c .air.debug.toml
+
+  fe:
+    desc: Run the spa's vite dev server, under the node version in .nvmrc.
+    dir: "{{.ROOT_DIR}}/spa"
+    env:
+      FORCE_COLOR: "1"
+    cmds:
+      - task: stop-fe
+      - "{{.ROOT_DIR}}/scripts/with-node.sh pnpm dev"
+
+  sass:
+    desc: Recompile spa/src/main.scss to spa/src/assets/main.css on change.
+    dir: "{{.ROOT_DIR}}/spa"
+    env:
+      FORCE_COLOR: "1"
+    cmds:
+      - task: stop-sass
+      - "{{.ROOT_DIR}}/scripts/with-node.sh pnpm sass-watch --color"
+
+  # each dev task stops its own leftovers first, so re-running (or switching run <-> run-debug)
+  # never leaves an orphaned air/vite/sass/dlv holding a port.
+  stop:
+    deps: [stop-go, stop-fe, stop-sass]
+
+  stop-go:
+    cmds:
+      # any air watching rpc/ (normal or debug) — otherwise it rebuilds and grabs :9095 back.
+      # air traps TERM/HUP for a graceful stop that can hang (so closing a terminal doesn't kill it),
+      # hence TERM, wait, then KILL. same for whatever holds the ports.
+      - |
+        pids="$(lsof -ti :9095 -ti :2345 2>/dev/null || true)"
+        for pid in $(pgrep -x air || true); do
+          if lsof -a -p "$pid" -d cwd -Fn 2>/dev/null | grep -qx "n{{.ROOT_DIR}}/rpc"; then
+            pids="$pids $pid"
+          fi
+        done
+        if [ -n "$(echo $pids)" ]; then
+          # /bin/kill: `kill` is an unimplemented builtin in task's shell (silently no-ops behind || true)
+          /bin/kill $pids 2>/dev/null || true
+          sleep 2
+          /bin/kill -9 $pids 2>/dev/null || true
+        fi
+
+  stop-fe:
+    cmds:
+      - pkill -f "{{.ROOT_DIR}}/spa/node_modules/.*vite/bin/vite.js" || true
+
+  stop-sass:
+    cmds:
+      - pkill -f "{{.ROOT_DIR}}/spa/node_modules/.*sass.*--watch" || true
+
+  migrate:
+    desc: Apply migrations/ to the database in rpc/.env (or use PP's migrate tool).
+    dir: "{{.ROOT_DIR}}"
+    cmds:
+      - dotenvx run -q -f rpc/.env -- sh -c 'migrate -database "$DATABASE_URL" -path migrations up'
+
+  decrypt:
+    desc: Decrypt rpc/.env in place to edit it. Run `task encrypt` afterwards.
+    dir: "{{.ROOT_DIR}}/rpc"
+    cmds:
+      - dotenvx decrypt -f .env
+
+  encrypt:
+    desc: Encrypt rpc/.env in place (the key goes in rpc/.env.keys).
+    dir: "{{.ROOT_DIR}}/rpc"
+    cmds:
+      - dotenvx encrypt -f .env

@@ -1,6 +1,8 @@
-# secrets (dotenvx-encrypt before committing an .env if one is ever needed)
+# secrets. rpc/.env is dotenvx encrypted (task encrypt / decrypt) but still not committed,
+# and .env.keys holds the private key, so never commit it
 .env
 *.env
+.env.keys
 
 tmp/
 .task/
