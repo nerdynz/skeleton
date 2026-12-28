@@ -11,7 +11,7 @@ import (
 )
 
 // initSentry reports errors and panics to Tindra, which takes the Sentry protocol. SENTRY_DSN
-// is the project's DSN from Tindra (see setup.md); unset, nothing is sent. call the returned
+// is the project's DSN from Tindra (see pocketprotector's setup.md); unset, nothing is sent. call the returned
 // func on the way out so queued events are delivered
 func initSentry(settings *trove.Settings) func() {
 	dsn := settings.Get("SENTRY_DSN")

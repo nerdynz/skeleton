@@ -42,7 +42,7 @@ the one place the database is configured.
 
 Errors go to Tindra (Sentry protocol): `SENTRY_DSN` in `rpc/.env` for the server (`rpc/sentry.go`,
 which also reports panics), and `VITE_SENTRY_DSN` at spa build time (`spa/src/main.ts`). Unset, nothing
-is sent. See `../setup.md`.
+is sent. See pocketprotector's `setup.md`.
 
 ## Database
 

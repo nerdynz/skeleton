@@ -20,7 +20,7 @@ import Buefy, { ConfigProgrammatic } from 'buefy'
 const app = createApp(App)
 
 // reports to Tindra, which takes the Sentry protocol. VITE_SENTRY_DSN is the project's DSN from Tindra
-// (see setup.md), set at build time; unset, nothing is sent
+// (see pocketprotector's setup.md), set at build time; unset, nothing is sent
 if (import.meta.env.VITE_SENTRY_DSN) {
   Sentry.init({
     app,
