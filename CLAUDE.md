@@ -40,6 +40,12 @@ Settings live in `rpc/.env`, encrypted with dotenvx; `task` runs air under
 encrypts as it goes). PP reads `rpc/.env` too (via dotenvx-go), so its `DATABASE_URL` is
 the one place the database is configured.
 
+## Database
+
+A project scaffolded from skeleton gets its own, empty database. `migrations/1793497000_baseline`
+creates what skeleton started from (`site`, `person` and the `ulid()` function), dated before every
+other migration so a database that already has them (skeleton's own, shared with scribe) never runs it.
+
 ## Uploads
 
 Image and file uploads are the shared `github.com/nerdynz/media` module (`../media`, pulled in
