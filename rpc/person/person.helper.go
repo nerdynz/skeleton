@@ -147,13 +147,16 @@ func (h *PersonHelper) PagedBy(ctx context.Context, pageNum int32, itemsPerPage 
 
 	offset := (pageNum - 1) * itemsPerPage
 
-	sql := h.selectFrom()
-	sql += " where site_ulid = $1"
+	// shared by the page and the count so the total matches the search
+	where := " where site_ulid = $1"
 	if searchText == "" {
-		sql += " and ($2='')"
+		where += " and ($2='')"
 	} else {
-		sql += " and ($2 = '' or tsv @@ to_tsquery($2))"
+		where += " and ($2 = '' or tsv @@ to_tsquery('simple', $2))"
 	}
+	search := datastore.FormatSearch(searchText)
+
+	sql := h.selectFrom() + where
 
 	// above does the sql injection check for this
 	sql += " order by " + orderByFieldName + " " + direction
@@ -162,7 +165,7 @@ func (h *PersonHelper) PagedBy(ctx context.Context, pageNum int32, itemsPerPage 
 	sql += " limit $4 "
 
 	var records People
-	err := h.ds.Select(ctx, &records, sql, siteUlid, datastore.FormatSearch(searchText), offset, itemsPerPage)
+	err := h.ds.Select(ctx, &records, sql, siteUlid, search, offset, itemsPerPage)
 	if err != nil {
 		return nil, err
 	}
@@ -176,7 +179,10 @@ func (h *PersonHelper) PagedBy(ctx context.Context, pageNum int32, itemsPerPage 
 	}
 
 	count := int32(0)
-	h.ds.One(ctx, &count, `select count(person_ulid) from person where site_ulid = $1`, siteUlid)
+	err = h.ds.One(ctx, &count, `select count(person_ulid) from person`+where, siteUlid, search)
+	if err != nil {
+		return nil, err
+	}
 	paged := &base.PagedInfo{
 		PageNumber: pageNum,
 		OrderBy:    orderByFieldName,
@@ -205,15 +211,10 @@ func (h *PersonHelper) save(ctx context.Context, record *Person) error {
 		return errors.New("*Person update failed. SITEULID Mismatch")
 	}
 	sql := `
-	INSERT INTO person (person_ulid, site_ulid, date_created, date_modified, name, username, email, phone, role, initials, password, tsv)
-	VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11,
-		setweight(to_tsvector('simple', coalesce($5, '')), 'A') ||
-		setweight(to_tsvector('simple', coalesce($6::text, '')), 'B') ||
-		setweight(to_tsvector('simple', coalesce($7::text, '')), 'B') ||
-		setweight(to_tsvector('simple', coalesce($8, '')), 'C')
-	)
+	INSERT INTO person (person_ulid, site_ulid, date_created, date_modified, name, username, email, phone, role, initials, password)
+	VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
 	ON CONFLICT (person_ulid, site_ulid)
-	DO UPDATE SET date_created = EXCLUDED.date_created, date_modified = EXCLUDED.date_modified, name = EXCLUDED.name, username = EXCLUDED.username, email = EXCLUDED.email, phone = EXCLUDED.phone, role = EXCLUDED.role, initials = EXCLUDED.initials, password = EXCLUDED.password, tsv = EXCLUDED.tsv
+	DO UPDATE SET date_created = EXCLUDED.date_created, date_modified = EXCLUDED.date_modified, name = EXCLUDED.name, username = EXCLUDED.username, email = EXCLUDED.email, phone = EXCLUDED.phone, role = EXCLUDED.role, initials = EXCLUDED.initials, password = EXCLUDED.password
 	`
 	_, err = tx.Exec(ctx, sql, record.PersonUlid, record.SiteUlid, record.DateCreated, record.DateModified, record.Name, record.Username, record.Email, record.Phone, record.Role, record.Initials, record.Password)
 	if err != nil {

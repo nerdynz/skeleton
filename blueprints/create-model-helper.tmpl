@@ -148,13 +148,16 @@ func (h *{{.TableNamePascal}}Helper) PagedBy(ctx context.Context, pageNum int32,
 
 	offset := (pageNum - 1) * itemsPerPage
 
-	sql := h.selectFrom()
-	sql += " where site_ulid = $1"
+	// shared by the page and the count so the total matches the search
+	where := " where site_ulid = $1"
 	if searchText == "" {
-		sql += " and ($2='')"
+		where += " and ($2='')"
 	} else {
-		sql += " and ($2 = '' or tsv @@ to_tsquery($2))"
+		where += " and ($2 = '' or tsv @@ to_tsquery('simple', $2))"
 	}
+	search := datastore.FormatSearch(searchText)
+
+	sql := h.selectFrom() + where
 
 	// above does the sql injection check for this
 	sql += " order by " + orderByFieldName + " " + direction
@@ -163,7 +166,7 @@ func (h *{{.TableNamePascal}}Helper) PagedBy(ctx context.Context, pageNum int32,
 	sql += " limit $4 "
 
 	var records {{.TableNamePluralPascal}}
-	err := h.ds.Select(ctx, &records, sql, siteUlid, datastore.FormatSearch(searchText), offset, itemsPerPage)
+	err := h.ds.Select(ctx, &records, sql, siteUlid, search, offset, itemsPerPage)
 	if err != nil {
 		return nil, err
 	}
@@ -177,7 +180,10 @@ func (h *{{.TableNamePascal}}Helper) PagedBy(ctx context.Context, pageNum int32,
 	}
 
 	count := int32(0)
-	h.ds.One(ctx, &count, `select count({{.TableUlid}}) from {{.TableName}} where site_ulid = $1`, siteUlid)
+	err = h.ds.One(ctx, &count, `select count({{.TableUlid}}) from {{.TableName}}`+where, siteUlid, search)
+	if err != nil {
+		return nil, err
+	}
 	paged := &base.PagedInfo{
 		PageNumber: pageNum,
 		OrderBy:    orderByFieldName,
@@ -233,13 +239,10 @@ func (h *{{.TableNamePascal}}Helper) save(ctx context.Context, record *{{.TableN
 		return errors.New("*{{.TableNamePascal}} update failed. SITEULID Mismatch")
 	}
 	sql := `
-	INSERT INTO {{.TableName}} ({{.ColumnsCommaSeperated}}, -- TSV??)
+	INSERT INTO {{.TableName}} ({{.ColumnsCommaSeperated}})
 	VALUES ({{.ColumnsCommaSeperatedPlaceholders}})
 	ON CONFLICT ({{.TableULID}}, site_ulid)
 	DO UPDATE {{.ColumnsUpsertConflictPairs}}
-
-	-- TODO: AI run list_fields for the following table {{.TableName}} and if a tsv field exists then ask the user what fields and weights to use for each field. Use this as an example setweight(to_tsvector(new.field_one), 'a') || setweight(to_tsvector(new.field_two), 'b') || setweight(to_tsvector(new.field_three), 'b') . DO NOT SKIP ASKING the user. Remove this comment also
-	
 	`
 	_, err = tx.Exec(ctx, sql, {{.ColumnsRecordPrefixedStrings}})
 	if err != nil {
