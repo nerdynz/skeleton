@@ -7,10 +7,10 @@ require (
 	github.com/go-playground/validator/v10 v10.30.4
 	github.com/jackc/pgx/v5 v5.7.5
 	github.com/nerdynz/datastore v1.16.0
-	github.com/nerdynz/mantra v1.15.0
-	github.com/nerdynz/media v0.0.0
+	github.com/nerdynz/mantra v1.16.0
+	github.com/nerdynz/media v0.1.0
 	github.com/nerdynz/rcache v1.3.4
-	github.com/nerdynz/security v1.5.0
+	github.com/nerdynz/security v1.6.0
 	github.com/nerdynz/trove v1.0.0
 	github.com/twitchtv/twirp v8.1.3+incompatible
 	golang.org/x/crypto v0.55.0
@@ -66,5 +66,3 @@ require (
 	golang.org/x/text v0.41.0 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
-
-replace github.com/nerdynz/media => ../../media

@@ -111,10 +111,16 @@ github.com/nerdynz/helpers v1.1.1 h1:24p0RCc5bLo7/6I1LVDuJ/FI5GKXZTfRs+Z/q+g9x8E
 github.com/nerdynz/helpers v1.1.1/go.mod h1:TR+8OAQK+8cryELN6tOplckqnEuYehkvwVW9Bn8pTUE=
 github.com/nerdynz/mantra v1.15.0 h1:PPxgGAsNhouhJH1YXzFh0XpRw9VNfUhKZcZIJDDa0e0=
 github.com/nerdynz/mantra v1.15.0/go.mod h1:/1KlCBuMammVU8lYKpm0r/JCrUpKL1dupYJ5PfvqV/o=
+github.com/nerdynz/mantra v1.16.0 h1:F7ImkC0VvsBofiz7YD7i+Fwxo2sC8qLlWwX0MdJ1Rwo=
+github.com/nerdynz/mantra v1.16.0/go.mod h1:jw2TgLrUq1YaCM6cvQv6PYMqmHpSyWFT+bWZWrAHg/o=
+github.com/nerdynz/media v0.1.0 h1:KYhGLbHYDGhMxk1w3y/U4R8/DxI5taeSqcheOfS63pM=
+github.com/nerdynz/media v0.1.0/go.mod h1:u3mAvFsBrV9+RrL/vsmlXqqkqaQPmuzMYqFbusB5JCI=
 github.com/nerdynz/rcache v1.3.4 h1:5W4lBznsGwbRlYYJ3ubBWbsailwCg6knbS0rWJuFXF8=
 github.com/nerdynz/rcache v1.3.4/go.mod h1:YqvKHribb/QLTSHn4uYTL7blD9iUOBM/XayMrgb7RP0=
 github.com/nerdynz/security v1.5.0 h1:6h0sIAR3S2H/lTSUdTptq5ehUZsxIh7c5Mb12mKiRXI=
 github.com/nerdynz/security v1.5.0/go.mod h1:RKXe9Q1gWIqRYIiDYuobJLhcuj9OuWTWa2U0mX3FKBg=
+github.com/nerdynz/security v1.6.0 h1:ntRiVI6nY8X0ABYPx3EgtJIZQGCaIh4lZ2m+uV8IHCk=
+github.com/nerdynz/security v1.6.0/go.mod h1:RKXe9Q1gWIqRYIiDYuobJLhcuj9OuWTWa2U0mX3FKBg=
 github.com/nerdynz/trove v1.0.0 h1:XK9wEQi5QXLmCWjqyG+JZ0/iZI6DxJTNXXUIFhDhEZA=
 github.com/nerdynz/trove v1.0.0/go.mod h1:jvBzJ/KF68NZhNbHx0vkyqIKz5zNNEvwBNkmNPatyKM=
 github.com/oklog/ulid/v2 v2.1.0/go.mod h1:rcEKHmBBKfef9DhnvX7y1HZBYxjXb0cP5ExxNsTT1QQ=
