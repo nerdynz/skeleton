@@ -21,6 +21,7 @@ import (
 func main() {
 	settings := trove.Load()
 	slog.SetDefault(mantra.TintedLogger(settings.IsDevelopment()))
+	defer initSentry(settings)()
 
 	store := datastore.New(settings, access.NewCache(settings.Get("REDIS_URL")), nil)
 	security.RegisterKey(access.NewKey(store))
@@ -60,7 +61,7 @@ func main() {
 	registerRoutes(router, store, mediaSvc)
 
 	n := mantra.New(slog.Default())
-	n.UseHandler(router.Mux)
+	n.UseHandler(withSentry(router.Mux))
 
 	n.Run(":9095")
 }

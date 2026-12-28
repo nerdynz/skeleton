@@ -1,6 +1,7 @@
 import 'virtual:svg-icons-register'
 
 import Satchel from '@nerdynz/satchel'
+import * as Sentry from '@sentry/vue'
 import { createApp } from 'vue'
 
 import { client, TwirpError } from 'twirpscript'
@@ -17,6 +18,16 @@ import 'floating-vue/dist/style.css'
 import Buefy, { ConfigProgrammatic } from 'buefy'
 
 const app = createApp(App)
+
+// reports to Tindra, which takes the Sentry protocol. VITE_SENTRY_DSN is the project's DSN from Tindra
+// (see setup.md), set at build time; unset, nothing is sent
+if (import.meta.env.VITE_SENTRY_DSN) {
+  Sentry.init({
+    app,
+    dsn: import.meta.env.VITE_SENTRY_DSN,
+    environment: import.meta.env.MODE,
+  })
+}
 
 app.use(createPinia())
 app.use(router)
