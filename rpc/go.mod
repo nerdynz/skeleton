@@ -8,7 +8,7 @@ require (
 	github.com/jackc/pgx/v5 v5.7.5
 	github.com/nerdynz/datastore v1.16.0
 	github.com/nerdynz/mantra v1.16.0
-	github.com/nerdynz/media v0.1.0
+	github.com/nerdynz/media v0.2.0
 	github.com/nerdynz/rcache v1.3.4
 	github.com/nerdynz/security v1.6.0
 	github.com/nerdynz/trove v1.0.0
@@ -18,14 +18,15 @@ require (
 )
 
 require (
-	github.com/HugoSmits86/nativewebp v1.3.0 // indirect
 	github.com/benbjohnson/clock v1.3.0 // indirect
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/cockroachdb/apd v1.1.0 // indirect
 	github.com/davecgh/go-spew v1.1.1 // indirect
+	github.com/ebitengine/purego v0.10.1 // indirect
 	github.com/fsnotify/fsnotify v1.7.0 // indirect
 	github.com/gabriel-vasile/mimetype v1.4.15 // indirect
+	github.com/gen2brain/webp v0.6.4 // indirect
 	github.com/georgysavva/scany/v2 v2.1.4 // indirect
 	github.com/go-errors/errors v1.4.2 // indirect
 	github.com/go-playground/locales v0.14.1 // indirect
